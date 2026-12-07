@@ -1,0 +1,27 @@
+name: Build macOS Universal Binary
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-universal:
+    runs-on: macos-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Compilar para arm64 y x86_64 y unir con lipo
+        run: |
+          clang++ -std=c++17 -O2 -arch arm64 main.cpp -o app_arm64
+          clang++ -std=c++17 -O2 -arch x86_64 main.cpp -o app_x86_64
+          lipo -create -output inventario_vivero app_arm64 app_x86_64
+          lipo -info inventario_vivero
+
+      - name: Subir ejecutable universal como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventario_vivero-macos-universal
+          path: inventario_vivero
